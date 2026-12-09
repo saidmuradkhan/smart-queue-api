@@ -1,0 +1,22 @@
+@baseUrl = http://localhost:5084
+
+### Növbəyə müştəri əlavə et
+POST {{baseUrl}}/api/queue
+Content-Type: application/json
+
+{ "name": "Əli Məmmədov" }
+
+### Gözləyən müştərilər
+GET {{baseUrl}}/api/queue
+
+### Statusa görə siyahı (Waiting | Serving | Completed)
+GET {{baseUrl}}/api/queue?status=Serving
+
+### Bir müştəri və növbədəki yeri
+GET {{baseUrl}}/api/queue/1
+
+### Növbəti müştərini çağır
+POST {{baseUrl}}/api/queue/next
+
+### Müştərini növbədən sil
+DELETE {{baseUrl}}/api/queue/1

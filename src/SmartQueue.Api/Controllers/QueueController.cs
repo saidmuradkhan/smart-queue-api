@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using SmartQueue.Api.Contracts;
 using SmartQueue.Api.Domain;
 using SmartQueue.Api.Services;
@@ -40,6 +40,18 @@ public class QueueController(QueueService queue) : ControllerBase
     {
         var customer = await queue.GetAsync(id, ct);
         return customer is null ? CustomerNotFound(id) : Ok(customer);
+    }
+
+    /// <summary>Calls the next waiting customer; the one currently being served becomes Completed.</summary>
+    [HttpPost("next")]
+    [ProducesResponseType<CustomerResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ErrorResponse>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Next(CancellationToken ct)
+    {
+        var customer = await queue.CallNextAsync(ct);
+        return customer is null
+            ? NotFound(ErrorResponse.Of("QUEUE_EMPTY", "There are no waiting customers."))
+            : Ok(customer);
     }
 
     /// <summary>Removes a customer from the queue.</summary>
